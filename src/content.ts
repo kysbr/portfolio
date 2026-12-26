@@ -24,7 +24,7 @@ export interface Picture {
 export interface Project {
   id: string
   title: string
-  /** Short name, used on logos, the timeline and in the PDF. */
+  /** Short name, used on lilies, skills and in the PDF. */
   name: string
   role: string
   org?: string
@@ -578,7 +578,7 @@ export const communication = {
   resume: ['Gave two talks during the BYTE 2026 Caravan by ADNU ICTC.'],
 }
 
-/** Work that sits on the timeline and in the PDF but has no story of its own. */
+/** Work that shows under Learning and in the PDF but has no story of its own. */
 export const otherWork = [
   {
     name: 'SmartCT',
@@ -617,15 +617,15 @@ export const awards = [
 
 /** Logos link to the projects whose `tools` list includes their id. */
 export const tools: { id: string; name: string; area: Area; logo?: string; note?: string }[] = [
-  { id: 'excel', name: 'Excel', area: 'data' },
+  { id: 'excel', name: 'Excel', area: 'data', logo: 'excel.svg' },
   { id: 'sheets', name: 'Google Sheets', area: 'data', logo: 'googlesheets.svg', note: '[ADD: a project where you used Google Sheets]' },
   { id: 'arcgis', name: 'ArcGIS', area: 'data', logo: 'arcgis.svg' },
   { id: 'n8n', name: 'n8n', area: 'automation', logo: 'n8n.svg' },
   { id: 'python', name: 'Python', area: 'automation', logo: 'python.svg' },
   { id: 'github', name: 'GitHub', area: 'automation', logo: 'github.svg' },
   { id: 'latex', name: 'LaTeX', area: 'automation', logo: 'latex.svg', note: 'Typesets the resume PDF on this site.' },
-  { id: 'canva', name: 'Canva', area: 'strategy', note: '[ADD: which projects you made with Canva]' },
-  { id: 'linkedin', name: 'LinkedIn', area: 'strategy' },
+  { id: 'canva', name: 'Canva', area: 'strategy', logo: 'canva.svg', note: '[ADD: which projects you made with Canva]' },
+  { id: 'linkedin', name: 'LinkedIn', area: 'strategy', logo: 'linkedin.svg' },
   { id: 'facebook', name: 'Facebook', area: 'strategy', logo: 'facebook.svg' },
   { id: 'instagram', name: 'Instagram', area: 'strategy', logo: 'instagram.svg' },
   { id: 'hubspot', name: 'HubSpot', area: 'strategy', logo: 'hubspot.svg', note: 'Certified in Social Media Marketing.' },
