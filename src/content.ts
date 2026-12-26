@@ -228,7 +228,7 @@ export const projects: Project[] = [
     ],
     images: [],
     resume: [
-      'Selected as one of **100** participants worldwide; built an ArcGIS StoryMap on mangrove conservation and its communities.',
+      'Selected as one of **100** participants worldwide; built an ArcGIS StoryMap on mangrove conservation.',
       'Chosen as a final presenter, with insights that helped secure seed funding for a local conservation project.',
     ],
   },
@@ -382,8 +382,8 @@ export const projects: Project[] = [
     },
     images: [],
     resume: [
-      'Designed and proposed an AI matching system for freelancers and jobs, including workflow, cost estimate, and timeline.',
-      'Architected the recommendation pipeline with n8n, OpenAI embeddings, and PGVector to rank freelancers by semantic search.',
+      'Designed and proposed an AI system matching freelancers to jobs, with workflow, cost estimate, and timeline.',
+      'Architected its semantic search pipeline with n8n, OpenAI embeddings, and PGVector.',
     ],
   },
   {
