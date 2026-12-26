@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { projects } from './content.ts'
 
 const subscribe = (cb: () => void) => {
@@ -8,6 +8,23 @@ const subscribe = (cb: () => void) => {
 
 /** Routes live in the hash (#/work/fillr, #/data), so the site needs no server setup. */
 export const useRoute = () => useSyncExternalStore(subscribe, () => window.location.hash.replace(/^#\/?/, ''))
+
+/** A route plus a counter, so following the same link twice still moves the page. */
+export interface Visit { route: string; n: number }
+
+export function useVisit(): Visit {
+  const route = useRoute()
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    const again = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest?.('a[href^="#/"]')
+      if (link && link.getAttribute('href') === window.location.hash) setN((v) => v + 1)
+    }
+    document.addEventListener('click', again)
+    return () => document.removeEventListener('click', again)
+  }, [])
+  return useMemo(() => ({ route, n }), [route, n])
+}
 
 const KEY = 'opened-stories'
 const read = (): string[] => {
