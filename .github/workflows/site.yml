@@ -1,0 +1,93 @@
+name: Site and resume
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RESUME: Kyla-Ronquillo-Resume
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      resume: ${{ steps.resume.outputs.result }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+      # The resume must never block the site, so failures here are handled below.
+      - name: Fill the LaTeX template from the content file
+        id: fill
+        continue-on-error: true
+        run: npm run resume
+      - name: Compile the resume
+        id: latex
+        if: steps.fill.outcome == 'success'
+        continue-on-error: true
+        uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # 4.1.0
+        with:
+          working_directory: resume/build
+          root_file: ${{ env.RESUME }}.tex
+      - name: Use the new PDF, or keep the last working one
+        id: resume
+        env:
+          LIVE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          log="resume/build/$RESUME.log"
+          pages=$(sed -nE 's/.*Output written on .*\(([0-9]+) pages?.*/\1/p' "$log" 2>/dev/null | tail -1)
+          if [ "${{ steps.latex.outcome }}" = success ] && [ "${pages:-9}" -le 2 ]; then
+            cp "resume/build/$RESUME.pdf" public/
+            echo "result=ok" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "result=failed" >> "$GITHUB_OUTPUT"
+          if [ "${{ steps.fill.outcome }}" != success ]; then why="The content file has text the resume can't use. See the 'Fill the LaTeX template' step."
+          elif [ "${{ steps.latex.outcome }}" = success ]; then why="The resume is ${pages:-unknown} pages. The limit is 2."
+          else why="LaTeX error: $(grep -m1 -E '^!|^[^ ]+:[0-9]+:' "$log" || echo 'see the Compile step')"; fi
+          echo "::error title=Resume not updated::$why"
+          # Last PDF published with the site; otherwise the copy already in public/ is used.
+          curl -fsSL "$LIVE/$RESUME.pdf" -o /tmp/last.pdf && head -c4 /tmp/last.pdf | grep -q '%PDF' && cp /tmp/last.pdf public/ || true
+
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  # Runs after the site is built, so a broken resume turns the check red without blocking the site.
+  resume-check:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - if: needs.build.outputs.resume != 'ok'
+        run: |
+          echo "::error::The resume PDF was not updated. The site kept the last working one. The reason is in the build job."
+          exit 1
